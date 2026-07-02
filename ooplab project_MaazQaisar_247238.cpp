@@ -28,9 +28,12 @@ public:
     virtual void saveToFile(ofstream &out) {
         out << brand << " " << model << " " << price;
     }
+
+virtual void loadFromFile(ifstream &in)=0;
     string getbrand() {
     return brand;
 }
+
 
     virtual ~Vehicle() {}
 };
@@ -56,9 +59,19 @@ public:
         << ", Fuel Type: " << fuelType << endl;
     }
     void saveToFile(ofstream &out) override {
+        out<<"Car";
         Vehicle::saveToFile(out);
-        out << numDoors << " " << fuelType << endl;
+
+        out << " " << numDoors << " " << fuelType << endl;
     }
+    void loadFromFile(ifstream &in) override
+{
+    in >> brand;
+    in >> model;
+    in >> price;
+    in >> numDoors;
+    in >> fuelType;
+}
 };
 
 class Truck : public Vehicle {
@@ -70,6 +83,7 @@ public:
         mileage = 0.0;
     }
     void input() override {
+        
         Vehicle::input();
         cout << "\nIs the Truck Loaded? (1 for Yes / 0 for No): ";
         cin >> isLoaded;
@@ -81,39 +95,51 @@ public:
              << ", Mileage: " << mileage << " km/l" << endl;
     }
     void saveToFile(ofstream &out) override {
+        out << "Truck";
         Vehicle::saveToFile(out);
         out << isLoaded << " " << mileage << endl;
     }
+    void loadFromFile(ifstream &in) override
+{
+    in >> brand;
+    in >> model;
+    in >> price;
+    in >> isLoaded;
+    in >> mileage;
+}
 };
 
-void readFromFile() {
-    ifstream inFile("vehicle_data.txt");
-    if(inFile.is_open()) {
-        cout << "\n--- Reading Data from File ---\n";
-        string brand, model, fuelType;
-        float price, mileage;
-        int numDoors;
-        bool isLoaded;
+void loadVehicles(Vehicle* vehicles[], int &count){
 
-        inFile >> brand >> model >> price >> numDoors >> fuelType;
-        cout << "Car Data: Brand: " << brand << ", Model: " << model << ", Price: " << price << ", Doors: " << numDoors 
-             << ", Fuel Type: " << fuelType << endl;
-
-        inFile >> brand >> model >> price >> isLoaded >> mileage;
-        cout << "Truck Data: Brand: " << brand << ", Model: " << model 
-             << ", Price: " << price << ", Loaded: " << (isLoaded ? "Yes" : "No") << ", Mileage: " << mileage << " km/l" << endl;
-
-        inFile.close();
-    } else {
-        cout << "Error" << endl;
+   ifstream infile("vehicle_data.txt");
+   if(!infile.is_open()){
+    return;
+   }
+   
+   string type;
+   while(infile>>type){
+    if(type=="car"){
+        vehicles[count]= new Car();
+        vehicles[count]->loadFromFile(infile);
+        count++;
     }
-}
+    else if(type=="truck"){
+        vehicles[count]= new  Truck();
+        vehicles[count]->loadFromFile(infile);
+        count++;
+    }
+   }
+   infile.close();
+
+};
 
 
 
 int main(){
    Vehicle * vehicles[10];
 int count =0;
+
+loadVehicles(vehicles, count);
 int choice;
 cout<<"enter choice:";
 
